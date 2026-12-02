@@ -1631,6 +1631,8 @@ export interface WsMethodMap {
 			scope: TemplateScope;
 			name: string;
 			content: string;
+			/** Refuse (`TEMPLATE_EXISTS`) instead of overwriting a template of that scope and name. */
+			create?: boolean;
 		};
 		result: Template & { reload?: AuthoringReload };
 	};
@@ -1799,6 +1801,8 @@ export type WsErrorCode =
 	| "KEYBINDINGS_INVALID"
 	| "PROJECTS_FOLDER_INVALID"
 	| "PROJECT_NOT_REPOSITORY"
+	| "TEMPLATE_EXISTS"
+	| "SKILL_EXISTS"
 	| "SERVER_FALLBACK_NOT_USED"
 	| "SERVER_FALLBACK_STILL_ON"
 	| "EXTENSION_DISABLED"
