@@ -3,6 +3,9 @@ import type {
 	AppConfig,
 	AppConfigUpdate,
 	AppSurvey,
+	AuthoredFile,
+	AuthoringScope,
+	AuthoringTargets,
 	BackgroundCommandCompletionDetails,
 	BackgroundCommandOutputResult,
 	BranchList,
@@ -61,6 +64,8 @@ import type {
 	PullRequestPage,
 	PullRequestSizeEntry,
 	PullRequestSummary,
+	RepeatHintAction,
+	RepeatMatch,
 	ResourceHistoryCursor,
 	ResourceHistoryPage,
 	ResourceKind,
@@ -147,12 +152,18 @@ export interface TerminalTabsPush {
 	tabs: TerminalTabInfo[];
 }
 
+export type AuthoringLocation =
+	| { workspaceId: string; projectId?: never }
+	| { projectId: string; workspaceId?: never }
+	| { workspaceId?: never; projectId?: never };
+
 export type TemplateReadLocation =
 	| { workspaceId: string; projectId?: never; baseRef?: never }
 	| { projectId: string; workspaceId?: never; baseRef?: string }
 	| { workspaceId?: never; projectId?: never; baseRef?: never };
 
-export const PROTOCOL_VERSION = 137;
+export const PROTOCOL_VERSION = 138;
+export const REPEAT_HINT_PROTOCOL_VERSION = 138;
 export const REVIEW_FIX_ROUNDS_SETTING_PROTOCOL_VERSION = 137;
 export const PROJECTS_FOLDER_PROTOCOL_VERSION = 136;
 export const REF_RESOURCE_PREVIEW_PROTOCOL_VERSION = 135;
@@ -610,6 +621,11 @@ export const WS_METHODS = {
 	feedbackSurveySubmit: "feedback.survey.submit",
 	clientReportError: "client.reportError",
 	historySearch: "history.search",
+	historyRepeat: "history.repeat",
+	repeatHintReport: "repeatHint.report",
+	authoringTargets: "authoring.targets",
+	skillCreate: "skill.create",
+	ruleAppend: "rule.append",
 	searchQuery: "search.query",
 	searchPreview: "search.preview",
 	searchText: "search.text",
@@ -1521,6 +1537,26 @@ export interface WsMethodMap {
 		params: { query: string; scope: HistoryScope; limit?: number };
 		result: HistorySearchResult;
 	};
+	"history.repeat": {
+		params: AuthoringLocation & { text: string; sessionId?: string };
+		result: { match: RepeatMatch | null };
+	};
+	"repeatHint.report": { params: { action: RepeatHintAction; fingerprint?: string }; result: Ack };
+	"authoring.targets": { params: { workspaceId?: string }; result: AuthoringTargets };
+	"skill.create": {
+		params: {
+			workspaceId?: string;
+			sessionId?: string;
+			scope: AuthoringScope;
+			name: string;
+			content: string;
+		};
+		result: AuthoredFile;
+	};
+	"rule.append": {
+		params: { workspaceId?: string; sessionId?: string; scope: AuthoringScope; text: string };
+		result: AuthoredFile;
+	};
 	"search.query": {
 		params: {
 			query: string;
@@ -1590,6 +1626,7 @@ export interface WsMethodMap {
 	"template.save": {
 		params: {
 			workspaceId?: string;
+			sessionId?: string;
 			scope: TemplateScope;
 			name: string;
 			content: string;

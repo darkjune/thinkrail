@@ -83,6 +83,7 @@ import {
 	PULL_REQUEST_REVIEW_PROTOCOL_VERSION,
 	QUESTION_PANEL_PROTOCOL_VERSION,
 	REF_RESOURCE_PREVIEW_PROTOCOL_VERSION,
+	REPEAT_HINT_PROTOCOL_VERSION,
 	RESOURCE_HISTORY_PROTOCOL_VERSION,
 	RESOURCE_META_PROTOCOL_VERSION,
 	REVIEW_ACTIONS_PROTOCOL_VERSION,
@@ -434,8 +435,18 @@ test("the projects folder and open_project are pinned to v136", () => {
 });
 
 test("the automatic review fix-rounds setting is pinned to v137", () => {
-	expect(PROTOCOL_VERSION).toBe(137);
+	expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(137);
 	expect(REVIEW_FIX_ROUNDS_SETTING_PROTOCOL_VERSION).toBe(137);
+});
+
+test("the repeat hint is pinned to v138", () => {
+	expect(PROTOCOL_VERSION).toBe(138);
+	expect(REPEAT_HINT_PROTOCOL_VERSION).toBe(138);
+	expect(WS_METHODS.historyRepeat).toBe("history.repeat");
+	expect(WS_METHODS.skillCreate).toBe("skill.create");
+	expect(WS_METHODS.ruleAppend).toBe("rule.append");
+	expect(WS_METHODS.authoringTargets).toBe("authoring.targets");
+	expect(WS_METHODS.repeatHintReport).toBe("repeatHint.report");
 });
 
 test("the community catalog is pinned to v132", () => {
